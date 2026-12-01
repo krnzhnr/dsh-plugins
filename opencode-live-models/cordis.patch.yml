@@ -1,0 +1,49 @@
+# Bundle layer: insert the OpenCode Go live-model sync host plugin.
+#
+# The plugin keeps an extra declared provider route ("opencode-go-live") in
+# sync with the live OpenCode Go gateway model list, so models the bundled
+# pi-ai catalog does not know yet still show up in the model picker. It writes
+# through ctx.settings into this profile's patch, which hot-applies: no app
+# update and no restart are needed for the model list itself.
+#
+# Every config field is optional; the defaults below are what this bundle
+# ships. A profile-patch row with the same id replaces this whole config
+# object (Cordis patch semantics are "replace config", not "merge"), so when
+# overriding a knob restate only the knobs you keep - the rest fall back to
+# the code defaults, which are identical to the values below.
+#
+#   enabled            run the sync at all (default true)
+#   providerRoute      provider route key to maintain (default "opencode-go-live")
+#   displayName        provider group shown in the model picker
+#   baseURL            OpenAI-compatible gateway base URL
+#   api                wire protocol (openai-completions; the gateway translates)
+#   apiKeyEnv          credential reference to resolve
+#   sourceRoute        bundled catalog route whose models are subtracted
+#                      ("opencode-go"; "" exposes every live model)
+#   refreshMinutes     periodic interval in minutes (default 360)
+#   failureRetryMinutes  retry interval after a failed sync (default 15)
+#   initialDelayMs     delay before the first sync after plugin mount (default 5000)
+#   requestTimeoutMs   per-request deadline for the listing GET (default 15000)
+#   retryDelayMs       pause before the one listing retry (default 800)
+#   modelsURL          explicit listing URL ("" = baseURL + "/models")
+#   sessionId          static x-opencode-session value ("" omits the header)
+#   extraHeaders       additional static route headers, string -> string
+#   modelTypes         gateway entry types to expose (["chat"]; [] = all)
+#   routeCompat        optional route-level pi-ai compat switches ({} = none)
+#   settingsNamespace  settings namespace of dsh-llm-pi-ai ("" = auto-discover)
+#   dryRun             log the computed route instead of writing (default false)
+#   watchTrigger       watch the refresh trigger file (default true)
+#   triggerFile        forced-refresh path ("" = <DSH_HOME>/plugin-data/opencode-live-models/refresh.request)
+#   triggerDebounceMs  debounce for the trigger watcher (default 500)
+- insert:
+    - id: opencode-live-models
+      name: '@local/opencode-live-models'
+      config:
+        enabled: true
+        providerRoute: opencode-go-live
+        displayName: 'OpenCode Go (live)'
+        baseURL: 'https://opencode.ai/inference/go/openai/v1'
+        apiKeyEnv: OPENCODE_GO_API_KEY
+        sourceRoute: opencode-go
+        refreshMinutes: 360
+        sessionId: ses_dsh_opencode_live
