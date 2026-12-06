@@ -8,7 +8,7 @@
 | `opencode-go-usage/` | 0.3.0 | Пилюля расхода подписки OpenCode Go под полем ввода (5 часов, неделя, месяц) |
 | [`opencode-live-models/`](./opencode-live-models/INSTALL.md) | 1.0.0 | Синхронизация списка моделей OpenCode Go с живым каталогом шлюза |
 | `dsh-free-web-search/` | 1.1.0 | Веб-поиск без ключей (7 запасных бэкендов) и fetch-провайдер |
-| [`agent-presets/orchestrator/`](./agent-presets/orchestrator) | 1.0.0 | Режим «Оркестратор»: Team Lead делит задачу между субагентами и принимает результат независимыми проверками |
+| [`agent-presets/orchestrator/`](./agent-presets/orchestrator) | 1.1.0 | Режим «Оркестратор»: Team Lead делит задачу между субагентами и принимает результат независимыми проверками; сам правит только новые файлы |
 | [`agent-presets/verifier/`](./agent-presets/verifier) | 1.0.0 | Режим «Проверяющий»: аудит изменений без права записи, вердикт PASS/FAIL с находками `file:line` |
 
 Лицензия — MIT (см. [LICENSE](./LICENSE)).
@@ -32,7 +32,7 @@ Plugins → **Add plugin → Install a third-party plugin** → вставить
 <!-- install-specs:start -->
 | Плагин | Версия | Спека (ветка `main`) | Пин на тег |
 |---|---|---|---|
-| `agent-presets/orchestrator/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/agent-presets/orchestrator` | — |
+| `agent-presets/orchestrator/` | 1.1.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/agent-presets/orchestrator` | — |
 | `agent-presets/verifier/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/agent-presets/verifier` | — |
 | `dsh-free-web-search/` | 1.1.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-free-web-search` | — |
 | `dsh-locale-ru/` | 1.3.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-locale-ru` | — |
