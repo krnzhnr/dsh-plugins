@@ -1,0 +1,19 @@
+{
+  "name": "@local/dsh-preset-orchestrator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepSeek Harness agent preset: an orchestrator (Team Lead) that splits work across subagents and accepts results through independent reviews.",
+  "type": "module",
+  "icon": "./icon.svg",
+  "files": [
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}

@@ -28,27 +28,45 @@ try {
   // не git-репозиторий — пины на теги пропускаем
 }
 
-const bundles = fs
-  .readdirSync(root, { withFileTypes: true })
-  .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules' && e.name !== 'tools')
-  .map((e) => e.name)
-  .filter((dir) => {
-    const pkgFile = path.join(root, dir, 'package.json');
-    if (!fs.existsSync(pkgFile)) return false;
-    try {
-      const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
-      return Boolean(pkg.dsh && pkg.dsh.bundle);
-    } catch {
-      return false;
-    }
-  })
+const skip = new Set(['node_modules', 'tools']);
+
+/** Whether `<корень>/<dir>` — бандл DSH (package.json с `dsh.bundle`). */
+function isBundle(dir) {
+  const pkgFile = path.join(root, dir, 'package.json');
+  if (!fs.existsSync(pkgFile)) return false;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+    return Boolean(pkg.dsh && pkg.dsh.bundle);
+  } catch {
+    return false;
+  }
+}
+
+// Плагины лежат папками в корне; папка-контейнер (например, agent-presets/)
+// своих бандлов не имеет, зато содержит их во вложенных подпапках.
+const bundles = [];
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  if (!entry.isDirectory() || entry.name.startsWith('.') || skip.has(entry.name)) continue;
+  if (isBundle(entry.name)) {
+    bundles.push(entry.name);
+    continue;
+  }
+  for (const child of fs.readdirSync(path.join(root, entry.name), { withFileTypes: true })) {
+    if (!child.isDirectory() || child.name.startsWith('.')) continue;
+    const nested = `${entry.name}/${child.name}`;
+    if (isBundle(nested)) bundles.push(nested);
+  }
+}
+
+const entries = bundles
+  .sort()
   .map((dir) => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, dir, 'package.json'), 'utf8'));
     const tag = `${dir}/v${pkg.version}`;
     return { dir, version: pkg.version, main: `git+https://github.com/${nick}/dsh-plugins.git#${ref}&path:/${dir}`, pin: tags.has(tag) ? `git+https://github.com/${nick}/dsh-plugins.git#${tag}&path:/${dir}` : null };
   });
 
-const rows = bundles.map(
+const rows = entries.map(
   (b) => `| \`${b.dir}/\` | ${b.version} | \`${b.main}\` | ${b.pin ? `\`${b.pin}\`` : '—'} |`
 );
 const table = [

@@ -1,6 +1,6 @@
 # dsh-plugins
 
-Плагины для [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): исправления русского перевода интерфейса, трекер расхода и обновление списка моделей OpenCode Go, бесплатный веб-поиск без ключей, тёмный скин с портретом на фоне и питомец Мамбо.
+Плагины для [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): исправления русского перевода интерфейса, трекер расхода и обновление списка моделей OpenCode Go, бесплатный веб-поиск без ключей, а также пресеты агента — оркестратор субагентов и независимый проверяющий.
 
 | Плагин | Версия | Что делает |
 |---|---|---|
@@ -8,8 +8,8 @@
 | `opencode-go-usage/` | 0.3.0 | Пилюля расхода подписки OpenCode Go под полем ввода (5 часов, неделя, месяц) |
 | [`opencode-live-models/`](./opencode-live-models/INSTALL.md) | 1.0.0 | Синхронизация списка моделей OpenCode Go с живым каталогом шлюза |
 | `dsh-free-web-search/` | 1.1.0 | Веб-поиск без ключей (7 запасных бэкендов) и fetch-провайдер |
-| `dsh-mambo-dark/` | 1.2.0 | Тёмный графитовый скин Мамбо Нуар: портрет 16:10 на фоне, синий акцент; движок центра оформления 0.4.16 в зависимостях |
-| `dsh-mambo-pet/` | 1.2.0 | Питомец Мамбо (`frames2d`, 8 треков, pet v2.3.0: idle 64 кадра — stock-совместимо, русская озвучка; движок питомцев 0.4.16 в зависимостях, нужен рестарт DSH) |
+| [`agent-presets/orchestrator/`](./agent-presets/orchestrator) | 1.0.0 | Режим «Оркестратор»: Team Lead делит задачу между субагентами и принимает результат независимыми проверками |
+| [`agent-presets/verifier/`](./agent-presets/verifier) | 1.0.0 | Режим «Проверяющий»: аудит изменений без права записи, вердикт PASS/FAIL с находками `file:line` |
 
 Лицензия — MIT (см. [LICENSE](./LICENSE)).
 
@@ -32,10 +32,10 @@ Plugins → **Add plugin → Install a third-party plugin** → вставить
 <!-- install-specs:start -->
 | Плагин | Версия | Спека (ветка `main`) | Пин на тег |
 |---|---|---|---|
+| `agent-presets/orchestrator/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/agent-presets/orchestrator` | — |
+| `agent-presets/verifier/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/agent-presets/verifier` | — |
 | `dsh-free-web-search/` | 1.1.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-free-web-search` | — |
 | `dsh-locale-ru/` | 1.3.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-locale-ru` | — |
-| `dsh-mambo-dark/` | 1.2.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-mambo-dark` | `git+https://github.com/krnzhnr/dsh-plugins.git#dsh-mambo-dark/v1.2.0&path:/dsh-mambo-dark` |
-| `dsh-mambo-pet/` | 1.2.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-mambo-pet` | `git+https://github.com/krnzhnr/dsh-plugins.git#dsh-mambo-pet/v1.2.0&path:/dsh-mambo-pet` |
 | `opencode-go-usage/` | 0.3.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/opencode-go-usage` | — |
 | `opencode-live-models/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/opencode-live-models` | `git+https://github.com/krnzhnr/dsh-plugins.git#opencode-live-models/v1.0.0&path:/opencode-live-models` |
 <!-- install-specs:end -->
@@ -52,8 +52,7 @@ node tools/install-specs.cjs <ник> [--ref ветка] --write-readme
 
 - Модели OpenCode Go: настройте ключ `OPENCODE_GO_API_KEY` и перезапустите Harness. [Инструкция](./opencode-live-models/INSTALL.md)
 - Исправления перевода применяются сами (перечитать страницу: `Ctrl+Shift+R`).
-- Скин Мамбо Нуар: применить в Settings → Appearance (Центр оформления).
-- Питомец Мамбо: **перезапустить DSH целиком** (реестр питомцев читается на старте хоста), затем выбрать Мамбо в Settings → Pet.
+- Пресеты агента: «Оркестратор» и «Проверяющий» появятся в списке режимов новой сессии. Для полной схемы ставьте оба — оркестратор запускает проверяющего через `agent_preset=verifier`. Подробности и настройка лимитов в [agent-presets/README.md](./agent-presets/README.md).
 
 ### Обновление
 
@@ -62,6 +61,7 @@ node tools/install-specs.cjs <ник> [--ref ветка] --write-readme
 ## Разработка
 
 - Каждый плагин — обычный npm-пакет: `package.json` (`dsh.bundle.patch`, `dsh.client`), `cordis.patch.yml`, `index.js` (Host), `client.js` (Web UI, опционально), `locale/*.json`, `icon.svg`.
+- Пресеты агента (`agent-presets/`) — такой же бандл, но без кода: только `package.json` и `cordis.patch.yml` с декларациями `@deepseek-ai/dsh-agent-preset`. Генератор install-спек видит и вложенные папки-бандлы.
 - Правки в установленном бандле подхватываются через HMR; замена файлов пакета целиком иногда требует перезапуска страницы.
 - Правило версий: содержимое изменилось → версия в `package.json` вверх (иначе установщик откажет: «already-installed»).
 - Тег релиза: `<имя-плагина>/v<версия>`, например `dsh-locale-ru/v1.0.4`.

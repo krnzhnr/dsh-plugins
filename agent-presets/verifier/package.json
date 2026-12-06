@@ -1,0 +1,19 @@
+{
+  "name": "@local/dsh-preset-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepSeek Harness agent preset: an independent verifier that reads code, runs checks and reports PASS/FAIL findings without any write tools.",
+  "type": "module",
+  "icon": "./icon.svg",
+  "files": [
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
