@@ -1,0 +1,52 @@
+# Bundle layer: insert the OpenRouter free-model sync host plugin.
+#
+# The plugin keeps the "openrouter" provider route in step with the live
+# OpenRouter catalogue, exposing only models that cost nothing, so a free model
+# OpenRouter publishes after this DSH release still appears in the model picker
+# and paid models never do. It writes through ctx.settings into this profile's
+# patch, which hot-applies: no app update and no restart are needed for the
+# model list itself.
+#
+# Every config field is optional; the defaults below are what this bundle
+# ships. A profile-patch row with the same id replaces this whole config object
+# (Cordis patch semantics are "replace config", not "merge"), so when
+# overriding a knob restate only the knobs you keep - the rest fall back to the
+# code defaults, which are identical to the values below.
+#
+#   enabled             run the sync at all (default true)
+#   providerRoute       provider route key to maintain (default "openrouter")
+#   displayName         provider group shown in the model picker ("" keeps the
+#                       existing one)
+#   baseURL             OpenRouter-compatible base URL
+#   api                 wire protocol of the declared route (openai-completions)
+#   apiKeyEnv           credential reference to resolve (OPENROUTER_API_KEY)
+#   refreshMinutes      periodic interval in minutes (default 60)
+#   failureRetryMinutes retry interval after a failed sync (default 10)
+#   initialDelayMs      delay before the first sync after plugin mount (default 6000)
+#   requestTimeoutMs    per-request deadline for the listing GET (default 20000)
+#   retryDelayMs        pause before the one listing retry (default 800)
+#   modelsURL           explicit listing URL ("" = baseURL + "/models")
+#   freeOnly            expose only zero-cost models (default true; false exposes
+#                       the whole catalogue and therefore re-enables paid models)
+#   declareReasoning    offer each model's own effort levels, as published in
+#                       OpenRouter's per-model `reasoning` object (default true;
+#                       false leaves every model with no selectable depth)
+#   maxTokensCap         clamp the reported output capability (0 = keep reported)
+#   maxModels           expose at most this many models (0 = unlimited)
+#   settingsNamespace   settings namespace of dsh-llm-pi-ai ("" = auto-discover)
+#   dryRun              log the computed route instead of writing (default false)
+#   watchTrigger        watch the refresh trigger file (default true)
+#   triggerFile         forced-refresh path ("" = <DSH_HOME>/plugin-data/openrouter-free-models/refresh.request)
+#   triggerDebounceMs   debounce for the trigger watcher (default 500)
+- insert:
+    - id: openrouter-free-models
+      name: '@local/openrouter-free-models'
+      config:
+        enabled: true
+        providerRoute: openrouter
+        displayName: 'OpenRouter (free)'
+        baseURL: 'https://openrouter.ai/api/v1'
+        apiKeyEnv: OPENROUTER_API_KEY
+        refreshMinutes: 60
+        freeOnly: true
+        declareReasoning: true

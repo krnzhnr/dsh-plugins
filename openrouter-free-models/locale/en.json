@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenRouter free models",
+    "description": "Keeps the OpenRouter provider in step with OpenRouter's live catalogue, showing only models that cost nothing and hiding every paid one, so a free model published after this app release still appears in the model picker."
+  }
+}
