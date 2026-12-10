@@ -39,6 +39,7 @@ Plugins → **Add plugin → Install a third-party plugin** → вставить
 | `dsh-locale-ru/` | 1.3.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/dsh-locale-ru` | — |
 | `opencode-go-usage/` | 0.3.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/opencode-go-usage` | — |
 | `opencode-live-models/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/opencode-live-models` | `git+https://github.com/krnzhnr/dsh-plugins.git#opencode-live-models/v1.0.0&path:/opencode-live-models` |
+| `openrouter-free-models/` | 1.0.0 | `git+https://github.com/krnzhnr/dsh-plugins.git#main&path:/openrouter-free-models` | `git+https://github.com/krnzhnr/dsh-plugins.git#openrouter-free-models/v1.0.0&path:/openrouter-free-models` |
 <!-- install-specs:end -->
 
 Спеки выше — для `github.com/krnzhnr`. Под чужой форк таблица пересоберётся сама при пуше в `main` (воркфлоу `install-specs`), вручную — так:
